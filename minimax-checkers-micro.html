@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimax Checkers - Micro Variant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        canvas {
+            border: 3px solid #333;
+            border-radius: 10px;
+            display: block;
+            background: #f5f5f5;
+        }
+
+        #treeCanvas {
+            border: 3px solid #555;
+            background: #fafafa;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: 600px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-container input {
+            flex: 1;
+        }
+
+        .slider-value {
+            min-width: 100px;
+            padding: 8px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(250, 112, 154, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: 600px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .player-red {
+            color: #dc3545;
+        }
+
+        .player-black {
+            color: #333;
+        }
+
+        .history-panel {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            width: 600px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .history-panel h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .history-item {
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .tree-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .tree-controls {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: 600px;
+        }
+
+        .legend {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            width: 600px;
+        }
+
+        .legend h3 {
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-color {
+            width: 30px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 10px;
+            border: 1px solid #333;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Minimax Checkers - Micro Variant</h1>
+        <p class="subtitle">6x6 Board | 4 Pieces per Player | Depth-Limited Minimax with Alpha-Beta Pruning</p>
+
+        <div class="main-content">
+            <!-- Game Section -->
+            <div class="game-section">
+                <div class="controls">
+                    <div class="control-group">
+                        <label>Game Mode</label>
+                        <select id="modeSelect">
+                            <option value="human-ai">Human vs AI</option>
+                            <option value="ai-ai">AI vs AI</option>
+                            <option value="minimax-viz">Minimax Visualization</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>AI Difficulty (Search Depth)</label>
+                        <div class="slider-container">
+                            <input type="range" id="depthSlider" min="1" max="4" value="2">
+                            <div class="slider-value" id="depthValue">Depth: 2</div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Animation Speed (AI vs AI / Visualization)</label>
+                        <div class="slider-container">
+                            <input type="range" id="speedSlider" min="100" max="2000" value="800" step="100">
+                            <div class="slider-value" id="speedValue">800ms</div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" id="newGameBtn">New Game</button>
+                        <button class="btn-secondary" id="hintBtn">Show Hint</button>
+                        <button class="btn-warning" id="undoBtn">Undo Move</button>
+                        <button class="btn-success" id="playPauseBtn">Play</button>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <div class="info-row">
+                        <span class="info-label">Current Turn:</span>
+                        <span class="info-value" id="currentTurn">Red</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Game Status:</span>
+                        <span class="info-value" id="gameStatus">Red's turn</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Board Evaluation:</span>
+                        <span class="info-value" id="evaluation">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Nodes Searched:</span>
+                        <span class="info-value" id="nodesSearched">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Nodes Pruned:</span>
+                        <span class="info-value" id="nodesPruned">0</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Time Elapsed:</span>
+                        <span class="info-value" id="timeElapsed">0ms</span>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="gameCanvas" width="600" height="600"></canvas>
+                </div>
+
+                <div class="history-panel">
+                    <h3>Move History</h3>
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+
+            <!-- Tree Visualization Section -->
+            <div class="tree-section">
+                <div class="tree-controls">
+                    <h3 style="margin-bottom: 10px;">Minimax Search Tree</h3>
+                    <p style="font-size: 0.9em; color: #666; margin-bottom: 10px;">
+                        Shows the decision-making process of the minimax algorithm
+                    </p>
+                    <div class="button-group">
+                        <button class="btn-primary" id="stepBtn">Step Forward</button>
+                        <button class="btn-secondary" id="autoStepBtn">Auto Step</button>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="treeCanvas" width="600" height="700"></canvas>
+                </div>
+
+                <div class="legend">
+                    <h3>Legend</h3>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #4facfe;"></div>
+                        <span>Maximizing Node (AI's turn)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f093fb;"></div>
+                        <span>Minimizing Node (Opponent's turn)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #43e97b;"></div>
+                        <span>Best Path Selected</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ccc;"></div>
+                        <span>Pruned by Alpha-Beta</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fee140;"></div>
+                        <span>Current Evaluation</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME STATE ====================
+        const BOARD_SIZE = 6;
+        const CELL_SIZE = 100;
+        const PIECE_RADIUS = 35;
+
+        const PLAYER = {
+            RED: 1,
+            BLACK: -1
+        };
+
+        const PIECE_TYPE = {
+            NORMAL: 1,
+            KING: 2
+        };
+
+        class GameState {
+            constructor() {
+                this.board = this.createInitialBoard();
+                this.currentPlayer = PLAYER.RED;
+                this.selectedPiece = null;
+                this.legalMoves = [];
+                this.gameOver = false;
+                this.winner = null;
+                this.moveHistory = [];
+                this.stateHistory = [];
+            }
+
+            createInitialBoard() {
+                const board = Array(BOARD_SIZE).fill(null).map(() => Array(BOARD_SIZE).fill(null));
+
+                // Red pieces (top) - 4 pieces total
+                board[0][1] = { player: PLAYER.RED, type: PIECE_TYPE.NORMAL };
+                board[0][3] = { player: PLAYER.RED, type: PIECE_TYPE.NORMAL };
+                board[1][0] = { player: PLAYER.RED, type: PIECE_TYPE.NORMAL };
+                board[1][2] = { player: PLAYER.RED, type: PIECE_TYPE.NORMAL };
+
+                // Black pieces (bottom) - 4 pieces total
+                board[4][3] = { player: PLAYER.BLACK, type: PIECE_TYPE.NORMAL };
+                board[4][5] = { player: PLAYER.BLACK, type: PIECE_TYPE.NORMAL };
+                board[5][2] = { player: PLAYER.BLACK, type: PIECE_TYPE.NORMAL };
+                board[5][4] = { player: PLAYER.BLACK, type: PIECE_TYPE.NORMAL };
+
+                return board;
+            }
+
+            clone() {
+                const newState = new GameState();
+                newState.board = this.board.map(row => row.map(cell => cell ? {...cell} : null));
+                newState.currentPlayer = this.currentPlayer;
+                newState.gameOver = this.gameOver;
+                newState.winner = this.winner;
+                return newState;
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+            }
+
+            getPiece(row, col) {
+                if (!this.isValidPosition(row, col)) return null;
+                return this.board[row][col];
+            }
+
+            setPiece(row, col, piece) {
+                if (this.isValidPosition(row, col)) {
+                    this.board[row][col] = piece;
+                }
+            }
+
+            getAllPieces(player) {
+                const pieces = [];
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const piece = this.board[row][col];
+                        if (piece && piece.player === player) {
+                            pieces.push({ row, col, piece });
+                        }
+                    }
+                }
+                return pieces;
+            }
+
+            getLegalMoves(row, col) {
+                const piece = this.getPiece(row, col);
+                if (!piece || piece.player !== this.currentPlayer) return [];
+
+                const moves = [];
+                const captures = this.getCapturesForPiece(row, col);
+
+                // If any piece can capture, only captures are legal
+                const allCaptures = this.getAllCaptures(this.currentPlayer);
+                if (allCaptures.length > 0) {
+                    return captures;
+                }
+
+                // Normal moves
+                const directions = this.getDirections(piece);
+                for (const [dr, dc] of directions) {
+                    const newRow = row + dr;
+                    const newCol = col + dc;
+                    if (this.isValidPosition(newRow, newCol) && !this.getPiece(newRow, newCol)) {
+                        moves.push({
+                            fromRow: row,
+                            fromCol: col,
+                            toRow: newRow,
+                            toCol: newCol,
+                            isCapture: false,
+                            captureChain: []
+                        });
+                    }
+                }
+
+                return moves.concat(captures);
+            }
+
+            getDirections(piece) {
+                if (piece.type === PIECE_TYPE.KING) {
+                    return [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+                }
+                return piece.player === PLAYER.RED ? [[1, -1], [1, 1]] : [[-1, -1], [-1, 1]];
+            }
+
+            getCapturesForPiece(row, col, currentChain = []) {
+                const piece = this.getPiece(row, col);
+                if (!piece) return [];
+
+                const captures = [];
+                const directions = piece.type === PIECE_TYPE.KING ?
+                    [[-1, -1], [-1, 1], [1, -1], [1, 1]] :
+                    piece.player === PLAYER.RED ? [[1, -1], [1, 1]] : [[-1, -1], [-1, 1]];
+
+                for (const [dr, dc] of directions) {
+                    const jumpRow = row + dr;
+                    const jumpCol = col + dc;
+                    const landRow = row + 2 * dr;
+                    const landCol = col + 2 * dc;
+
+                    const jumpPiece = this.getPiece(jumpRow, jumpCol);
+                    const landPiece = this.getPiece(landRow, landCol);
+
+                    // Check if we can jump over an opponent's piece
+                    if (jumpPiece && jumpPiece.player !== piece.player &&
+                        !landPiece && this.isValidPosition(landRow, landCol)) {
+
+                        // Don't jump over same piece twice in a chain
+                        if (currentChain.some(c => c.row === jumpRow && c.col === jumpCol)) {
+                            continue;
+                        }
+
+                        const newChain = [...currentChain, { row: jumpRow, col: jumpCol }];
+
+                        // Simulate the jump to check for more captures
+                        const tempState = this.clone();
+                        tempState.board[landRow][landCol] = piece;
+                        tempState.board[row][col] = null;
+                        tempState.board[jumpRow][jumpCol] = null;
+
+                        // Check for additional captures
+                        const furtherCaptures = tempState.getCapturesForPiece(landRow, landCol, newChain);
+
+                        if (furtherCaptures.length > 0) {
+                            // Add all multi-jump sequences
+                            captures.push(...furtherCaptures);
+                        } else {
+                            // Single jump
+                            captures.push({
+                                fromRow: row,
+                                fromCol: col,
+                                toRow: landRow,
+                                toCol: landCol,
+                                isCapture: true,
+                                captureChain: newChain
+                            });
+                        }
+                    }
+                }
+
+                return captures;
+            }
+
+            getAllCaptures(player) {
+                const captures = [];
+                const pieces = this.getAllPieces(player);
+                for (const {row, col} of pieces) {
+                    captures.push(...this.getCapturesForPiece(row, col));
+                }
+                return captures;
+            }
+
+            makeMove(move) {
+                // Save state for undo
+                this.stateHistory.push({
+                    board: this.board.map(row => row.map(cell => cell ? {...cell} : null)),
+                    currentPlayer: this.currentPlayer
+                });
+
+                const piece = this.getPiece(move.fromRow, move.fromCol);
+
+                // Move piece
+                this.setPiece(move.toRow, move.toCol, piece);
+                this.setPiece(move.fromRow, move.fromCol, null);
+
+                // Remove captured pieces
+                if (move.isCapture) {
+                    for (const captured of move.captureChain) {
+                        this.setPiece(captured.row, captured.col, null);
+                    }
+                }
+
+                // Check for king promotion
+                if (piece.player === PLAYER.RED && move.toRow === BOARD_SIZE - 1) {
+                    piece.type = PIECE_TYPE.KING;
+                } else if (piece.player === PLAYER.BLACK && move.toRow === 0) {
+                    piece.type = PIECE_TYPE.KING;
+                }
+
+                // Add to move history
+                this.moveHistory.push(this.formatMove(move));
+
+                // Switch player
+                this.currentPlayer = -this.currentPlayer;
+
+                // Check for game over
+                this.checkGameOver();
+            }
+
+            formatMove(move) {
+                const cols = 'abcdef';
+                const from = cols[move.fromCol] + (BOARD_SIZE - move.fromRow);
+                const to = cols[move.toCol] + (BOARD_SIZE - move.toRow);
+                const symbol = move.isCapture ? 'x' : '-';
+                return `${from}${symbol}${to}`;
+            }
+
+            checkGameOver() {
+                const redPieces = this.getAllPieces(PLAYER.RED);
+                const blackPieces = this.getAllPieces(PLAYER.BLACK);
+
+                if (redPieces.length === 0) {
+                    this.gameOver = true;
+                    this.winner = PLAYER.BLACK;
+                    return;
+                }
+
+                if (blackPieces.length === 0) {
+                    this.gameOver = true;
+                    this.winner = PLAYER.RED;
+                    return;
+                }
+
+                // Check if current player has any legal moves
+                const hasLegalMoves = this.getAllPossibleMoves(this.currentPlayer).length > 0;
+                if (!hasLegalMoves) {
+                    this.gameOver = true;
+                    this.winner = -this.currentPlayer;
+                }
+            }
+
+            getAllPossibleMoves(player) {
+                const moves = [];
+                const pieces = this.getAllPieces(player);
+
+                // Check for captures first
+                const captures = this.getAllCaptures(player);
+                if (captures.length > 0) {
+                    return captures;
+                }
+
+                // Normal moves
+                for (const {row, col} of pieces) {
+                    moves.push(...this.getLegalMoves(row, col));
+                }
+                return moves;
+            }
+
+            undo() {
+                if (this.stateHistory.length === 0) return false;
+
+                const previousState = this.stateHistory.pop();
+                this.board = previousState.board;
+                this.currentPlayer = previousState.currentPlayer;
+                this.moveHistory.pop();
+                this.gameOver = false;
+                this.winner = null;
+                this.selectedPiece = null;
+                this.legalMoves = [];
+
+                return true;
+            }
+        }
+
+        // ==================== EVALUATION & MINIMAX ====================
+        class MinimaxEngine {
+            constructor() {
+                this.nodesSearched = 0;
+                this.nodesPruned = 0;
+                this.searchTree = null;
+                this.startTime = 0;
+            }
+
+            evaluate(gameState) {
+                if (gameState.gameOver) {
+                    return gameState.winner === PLAYER.BLACK ? 10000 : -10000;
+                }
+
+                let score = 0;
+
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const piece = gameState.getPiece(row, col);
+                        if (!piece) continue;
+
+                        const pieceValue = piece.type === PIECE_TYPE.KING ? 150 : 100;
+
+                        // Position bonus: pieces in center are worth more
+                        const centerRow = BOARD_SIZE / 2;
+                        const rowDist = Math.abs(row - centerRow);
+                        const positionBonus = (BOARD_SIZE - rowDist) * 5;
+
+                        // Advancement bonus: pieces closer to promotion
+                        const advancementBonus = piece.player === PLAYER.RED ?
+                            row * 3 : (BOARD_SIZE - 1 - row) * 3;
+
+                        const totalValue = pieceValue + positionBonus + advancementBonus;
+                        score += piece.player * totalValue;
+                    }
+                }
+
+                // Mobility bonus
+                const blackMoves = gameState.getAllPossibleMoves(PLAYER.BLACK).length;
+                const redMoves = gameState.getAllPossibleMoves(PLAYER.RED).length;
+                score += (blackMoves - redMoves) * 5;
+
+                return score;
+            }
+
+            minimax(gameState, depth, alpha, beta, maximizing, parentNode = null) {
+                this.nodesSearched++;
+
+                const node = {
+                    depth: depth,
+                    player: gameState.currentPlayer,
+                    evaluation: null,
+                    isMaximizing: maximizing,
+                    children: [],
+                    move: null,
+                    isPruned: false,
+                    alpha: alpha,
+                    beta: beta
+                };
+
+                if (parentNode) {
+                    parentNode.children.push(node);
+                }
+
+                if (depth === 0 || gameState.gameOver) {
+                    node.evaluation = this.evaluate(gameState);
+                    return node.evaluation;
+                }
+
+                const moves = gameState.getAllPossibleMoves(gameState.currentPlayer);
+
+                if (moves.length === 0) {
+                    node.evaluation = maximizing ? -10000 : 10000;
+                    return node.evaluation;
+                }
+
+                if (maximizing) {
+                    let maxEval = -Infinity;
+                    for (const move of moves) {
+                        const newState = gameState.clone();
+                        newState.makeMove(move);
+
+                        node.move = move;
+                        const evaluation = this.minimax(newState, depth - 1, alpha, beta, false, node);
+                        maxEval = Math.max(maxEval, evaluation);
+                        alpha = Math.max(alpha, evaluation);
+
+                        if (beta <= alpha) {
+                            this.nodesPruned++;
+                            // Mark remaining children as pruned
+                            const remainingMoves = moves.slice(moves.indexOf(move) + 1);
+                            for (const prunedMove of remainingMoves) {
+                                node.children.push({
+                                    depth: depth - 1,
+                                    player: -gameState.currentPlayer,
+                                    evaluation: null,
+                                    isMaximizing: false,
+                                    children: [],
+                                    move: prunedMove,
+                                    isPruned: true,
+                                    alpha: alpha,
+                                    beta: beta
+                                });
+                            }
+                            break;
+                        }
+                    }
+                    node.evaluation = maxEval;
+                    return maxEval;
+                } else {
+                    let minEval = Infinity;
+                    for (const move of moves) {
+                        const newState = gameState.clone();
+                        newState.makeMove(move);
+
+                        node.move = move;
+                        const evaluation = this.minimax(newState, depth - 1, alpha, beta, true, node);
+                        minEval = Math.min(minEval, evaluation);
+                        beta = Math.min(beta, evaluation);
+
+                        if (beta <= alpha) {
+                            this.nodesPruned++;
+                            // Mark remaining children as pruned
+                            const remainingMoves = moves.slice(moves.indexOf(move) + 1);
+                            for (const prunedMove of remainingMoves) {
+                                node.children.push({
+                                    depth: depth - 1,
+                                    player: -gameState.currentPlayer,
+                                    evaluation: null,
+                                    isMaximizing: true,
+                                    children: [],
+                                    move: prunedMove,
+                                    isPruned: true,
+                                    alpha: alpha,
+                                    beta: beta
+                                });
+                            }
+                            break;
+                        }
+                    }
+                    node.evaluation = minEval;
+                    return minEval;
+                }
+            }
+
+            findBestMove(gameState, depth) {
+                this.nodesSearched = 0;
+                this.nodesPruned = 0;
+                this.startTime = Date.now();
+
+                const moves = gameState.getAllPossibleMoves(gameState.currentPlayer);
+                if (moves.length === 0) return null;
+
+                const maximizing = gameState.currentPlayer === PLAYER.BLACK;
+                let bestMove = moves[0];
+                let bestEval = maximizing ? -Infinity : Infinity;
+
+                this.searchTree = {
+                    depth: depth,
+                    player: gameState.currentPlayer,
+                    evaluation: null,
+                    isMaximizing: maximizing,
+                    children: [],
+                    move: null,
+                    isPruned: false
+                };
+
+                for (const move of moves) {
+                    const newState = gameState.clone();
+                    newState.makeMove(move);
+
+                    const evaluation = this.minimax(
+                        newState,
+                        depth - 1,
+                        -Infinity,
+                        Infinity,
+                        !maximizing,
+                        this.searchTree
+                    );
+
+                    if (maximizing && evaluation > bestEval) {
+                        bestEval = evaluation;
+                        bestMove = move;
+                    } else if (!maximizing && evaluation < bestEval) {
+                        bestEval = evaluation;
+                        bestMove = move;
+                    }
+                }
+
+                this.searchTree.evaluation = bestEval;
+
+                return { move: bestMove, evaluation: bestEval };
+            }
+        }
+
+        // ==================== RENDERING ====================
+        class GameRenderer {
+            constructor(canvas) {
+                if (!canvas) {
+                    console.error('GameRenderer: canvas element not found');
+                    throw new Error('Canvas element is required for GameRenderer');
+                }
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                if (!this.ctx) {
+                    console.error('GameRenderer: Could not get 2D context');
+                    throw new Error('Could not get 2D rendering context');
+                }
+                this.highlightedMoves = [];
+                this.lastMove = null;
+                this.hintMove = null;
+                console.log('GameRenderer initialized successfully');
+            }
+
+            draw(gameState) {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.drawBoard();
+                this.drawHighlights(gameState);
+                this.drawPieces(gameState);
+                this.drawSelection(gameState);
+            }
+
+            drawBoard() {
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const isDark = (row + col) % 2 === 1;
+                        this.ctx.fillStyle = isDark ? '#8b6f47' : '#f0d9b5';
+                        this.ctx.fillRect(
+                            col * CELL_SIZE,
+                            row * CELL_SIZE,
+                            CELL_SIZE,
+                            CELL_SIZE
+                        );
+
+                        // Add coordinates
+                        if (col === 0) {
+                            this.ctx.fillStyle = isDark ? '#f0d9b5' : '#8b6f47';
+                            this.ctx.font = 'bold 14px Arial';
+                            this.ctx.fillText(BOARD_SIZE - row, 5, row * CELL_SIZE + 18);
+                        }
+                        if (row === BOARD_SIZE - 1) {
+                            this.ctx.fillStyle = isDark ? '#f0d9b5' : '#8b6f47';
+                            this.ctx.font = 'bold 14px Arial';
+                            this.ctx.fillText(
+                                'abcdef'[col],
+                                col * CELL_SIZE + CELL_SIZE - 15,
+                                BOARD_SIZE * CELL_SIZE - 5
+                            );
+                        }
+                    }
+                }
+            }
+
+            drawHighlights(gameState) {
+                // Highlight last move
+                if (this.lastMove) {
+                    this.ctx.fillStyle = 'rgba(255, 255, 0, 0.3)';
+                    this.ctx.fillRect(
+                        this.lastMove.fromCol * CELL_SIZE,
+                        this.lastMove.fromRow * CELL_SIZE,
+                        CELL_SIZE,
+                        CELL_SIZE
+                    );
+                    this.ctx.fillRect(
+                        this.lastMove.toCol * CELL_SIZE,
+                        this.lastMove.toRow * CELL_SIZE,
+                        CELL_SIZE,
+                        CELL_SIZE
+                    );
+                }
+
+                // Highlight hint move
+                if (this.hintMove) {
+                    this.ctx.strokeStyle = 'rgba(0, 255, 0, 0.8)';
+                    this.ctx.lineWidth = 5;
+                    this.ctx.strokeRect(
+                        this.hintMove.fromCol * CELL_SIZE + 2,
+                        this.hintMove.fromRow * CELL_SIZE + 2,
+                        CELL_SIZE - 4,
+                        CELL_SIZE - 4
+                    );
+                    this.ctx.strokeRect(
+                        this.hintMove.toCol * CELL_SIZE + 2,
+                        this.hintMove.toRow * CELL_SIZE + 2,
+                        CELL_SIZE - 4,
+                        CELL_SIZE - 4
+                    );
+
+                    // Draw arrow
+                    this.drawArrow(
+                        this.hintMove.fromCol * CELL_SIZE + CELL_SIZE / 2,
+                        this.hintMove.fromRow * CELL_SIZE + CELL_SIZE / 2,
+                        this.hintMove.toCol * CELL_SIZE + CELL_SIZE / 2,
+                        this.hintMove.toRow * CELL_SIZE + CELL_SIZE / 2,
+                        'rgba(0, 255, 0, 0.6)'
+                    );
+                }
+
+                // Highlight legal moves
+                for (const move of this.highlightedMoves) {
+                    this.ctx.fillStyle = move.isCapture ?
+                        'rgba(255, 0, 0, 0.3)' :
+                        'rgba(0, 255, 0, 0.3)';
+                    this.ctx.beginPath();
+                    this.ctx.arc(
+                        move.toCol * CELL_SIZE + CELL_SIZE / 2,
+                        move.toRow * CELL_SIZE + CELL_SIZE / 2,
+                        20,
+                        0,
+                        Math.PI * 2
+                    );
+                    this.ctx.fill();
+                }
+            }
+
+            drawArrow(fromX, fromY, toX, toY, color) {
+                const headLength = 15;
+                const angle = Math.atan2(toY - fromY, toX - fromX);
+
+                this.ctx.strokeStyle = color;
+                this.ctx.fillStyle = color;
+                this.ctx.lineWidth = 4;
+
+                // Draw line
+                this.ctx.beginPath();
+                this.ctx.moveTo(fromX, fromY);
+                this.ctx.lineTo(toX, toY);
+                this.ctx.stroke();
+
+                // Draw arrowhead
+                this.ctx.beginPath();
+                this.ctx.moveTo(toX, toY);
+                this.ctx.lineTo(
+                    toX - headLength * Math.cos(angle - Math.PI / 6),
+                    toY - headLength * Math.sin(angle - Math.PI / 6)
+                );
+                this.ctx.lineTo(
+                    toX - headLength * Math.cos(angle + Math.PI / 6),
+                    toY - headLength * Math.sin(angle + Math.PI / 6)
+                );
+                this.ctx.closePath();
+                this.ctx.fill();
+            }
+
+            drawPieces(gameState) {
+                for (let row = 0; row < BOARD_SIZE; row++) {
+                    for (let col = 0; col < BOARD_SIZE; col++) {
+                        const piece = gameState.getPiece(row, col);
+                        if (piece) {
+                            this.drawPiece(row, col, piece);
+                        }
+                    }
+                }
+            }
+
+            drawPiece(row, col, piece) {
+                const x = col * CELL_SIZE + CELL_SIZE / 2;
+                const y = row * CELL_SIZE + CELL_SIZE / 2;
+
+                // Draw shadow
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                this.ctx.beginPath();
+                this.ctx.arc(x + 3, y + 3, PIECE_RADIUS, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Draw piece
+                const gradient = this.ctx.createRadialGradient(x - 10, y - 10, 5, x, y, PIECE_RADIUS);
+                if (piece.player === PLAYER.RED) {
+                    gradient.addColorStop(0, '#ff6b6b');
+                    gradient.addColorStop(1, '#c92a2a');
+                } else {
+                    gradient.addColorStop(0, '#666');
+                    gradient.addColorStop(1, '#222');
+                }
+
+                this.ctx.fillStyle = gradient;
+                this.ctx.beginPath();
+                this.ctx.arc(x, y, PIECE_RADIUS, 0, Math.PI * 2);
+                this.ctx.fill();
+
+                // Draw border
+                this.ctx.strokeStyle = piece.player === PLAYER.RED ? '#8b0000' : '#000';
+                this.ctx.lineWidth = 3;
+                this.ctx.stroke();
+
+                // Draw king crown
+                if (piece.type === PIECE_TYPE.KING) {
+                    this.ctx.fillStyle = '#ffd700';
+                    this.ctx.font = 'bold 40px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    this.ctx.fillText('♔', x, y);
+                }
+            }
+
+            drawSelection(gameState) {
+                if (gameState.selectedPiece) {
+                    const { row, col } = gameState.selectedPiece;
+                    this.ctx.strokeStyle = '#00ff00';
+                    this.ctx.lineWidth = 4;
+                    this.ctx.strokeRect(
+                        col * CELL_SIZE + 2,
+                        row * CELL_SIZE + 2,
+                        CELL_SIZE - 4,
+                        CELL_SIZE - 4
+                    );
+                }
+            }
+
+            getBoardPosition(x, y) {
+                const col = Math.floor(x / CELL_SIZE);
+                const row = Math.floor(y / CELL_SIZE);
+                return { row, col };
+            }
+        }
+
+        // ==================== TREE VISUALIZATION ====================
+        class TreeRenderer {
+            constructor(canvas) {
+                if (!canvas) {
+                    console.error('TreeRenderer: canvas element not found');
+                    throw new Error('Canvas element is required for TreeRenderer');
+                }
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                if (!this.ctx) {
+                    console.error('TreeRenderer: Could not get 2D context');
+                    throw new Error('Could not get 2D rendering context');
+                }
+                this.tree = null;
+                this.nodePositions = new Map();
+                this.currentStep = 0;
+                this.maxSteps = 0;
+                this.visitedNodes = [];
+                console.log('TreeRenderer initialized successfully');
+            }
+
+            setTree(tree, showAll = false) {
+                this.tree = tree;
+                this.currentStep = 0;
+                this.visitedNodes = [];
+                this.calculateMaxSteps(tree);
+
+                // If showAll is true, display the entire tree immediately
+                if (showAll) {
+                    this.currentStep = this.maxSteps;
+                }
+
+                console.log(`TreeRenderer.setTree: tree set, currentStep=${this.currentStep}, maxSteps=${this.maxSteps}, showAll=${showAll}`);
+            }
+
+            calculateMaxSteps(node) {
+                if (!node) return 0;
+                let count = 1;
+                for (const child of node.children) {
+                    count += this.calculateMaxSteps(child);
+                }
+                this.maxSteps = count;
+                return count;
+            }
+
+            step() {
+                if (this.currentStep < this.maxSteps) {
+                    this.currentStep++;
+                    this.draw();
+                }
+            }
+
+            draw() {
+                if (!this.tree) {
+                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    this.ctx.fillStyle = '#666';
+                    this.ctx.font = '16px Arial';
+                    this.ctx.textAlign = 'center';
+                    this.ctx.fillText('Make a move to see the minimax tree', this.canvas.width / 2, this.canvas.height / 2);
+                    return;
+                }
+
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.nodePositions.clear();
+                this.visitedNodes = [];
+
+                this.layoutTree(this.tree, this.canvas.width / 2, 30, this.canvas.width, 0);
+                this.drawTree(this.tree);
+            }
+
+            layoutTree(node, x, y, width, visitCount) {
+                if (!node) return visitCount;
+
+                visitCount++;
+                node.visitOrder = visitCount;
+                this.visitedNodes.push(node);
+                this.nodePositions.set(node, { x, y });
+
+                if (node.children.length > 0) {
+                    const childWidth = width / node.children.length;
+                    const childY = y + 80;
+
+                    for (let i = 0; i < node.children.length; i++) {
+                        const child = node.children[i];
+                        const childX = x - width / 2 + childWidth * (i + 0.5);
+                        visitCount = this.layoutTree(child, childX, childY, childWidth, visitCount);
+                    }
+                }
+
+                return visitCount;
+            }
+
+            drawTree(node) {
+                if (!node) return;
+
+                const pos = this.nodePositions.get(node);
+                if (!pos) return;
+
+                // Draw edges to children
+                for (const child of node.children) {
+                    const childPos = this.nodePositions.get(child);
+                    if (childPos && child.visitOrder <= this.currentStep) {
+                        this.ctx.strokeStyle = child.isPruned ? '#ccc' : '#999';
+                        this.ctx.lineWidth = 2;
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(pos.x, pos.y + 25);
+                        this.ctx.lineTo(childPos.x, childPos.y - 25);
+                        this.ctx.stroke();
+                    }
+                }
+
+                // Draw node
+                if (node.visitOrder <= this.currentStep) {
+                    const radius = 25;
+
+                    // Determine node color
+                    let color;
+                    if (node.isPruned) {
+                        color = '#ccc';
+                    } else if (node.depth === 0) {
+                        color = '#fee140';
+                    } else if (node.isMaximizing) {
+                        color = '#4facfe';
+                    } else {
+                        color = '#f093fb';
+                    }
+
+                    // Draw node circle
+                    this.ctx.fillStyle = color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+                    this.ctx.fill();
+                    this.ctx.strokeStyle = '#333';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.stroke();
+
+                    // Draw evaluation
+                    if (node.evaluation !== null) {
+                        this.ctx.fillStyle = '#000';
+                        this.ctx.font = 'bold 12px Arial';
+                        this.ctx.textAlign = 'center';
+                        this.ctx.textBaseline = 'middle';
+                        this.ctx.fillText(node.evaluation.toFixed(0), pos.x, pos.y);
+                    }
+
+                    // Draw depth below node
+                    this.ctx.fillStyle = '#666';
+                    this.ctx.font = '10px Arial';
+                    this.ctx.fillText(`d=${node.depth}`, pos.x, pos.y + 40);
+                }
+
+                // Recursively draw children
+                for (const child of node.children) {
+                    this.drawTree(child);
+                }
+            }
+        }
+
+        // ==================== GAME CONTROLLER ====================
+        class GameController {
+            constructor() {
+                console.log('GameController: Starting initialization...');
+
+                try {
+                    this.gameState = new GameState();
+                    console.log('GameController: GameState created');
+
+                    this.engine = new MinimaxEngine();
+                    console.log('GameController: MinimaxEngine created');
+
+                    this.renderer = new GameRenderer(document.getElementById('gameCanvas'));
+                    this.treeRenderer = new TreeRenderer(document.getElementById('treeCanvas'));
+
+                    this.mode = 'human-ai';
+                    this.depth = 2;
+                    this.animationSpeed = 800;
+                    this.isPlaying = false;
+                    this.autoStepInterval = null;
+
+                    console.log('GameController: Setting up event listeners...');
+                    this.setupEventListeners();
+                    console.log('GameController: Event listeners setup complete');
+
+                    try {
+                        this.render();
+                        console.log('GameController: Initial render complete');
+                    } catch (renderError) {
+                        console.error('GameController: Error during render:', renderError);
+                    }
+
+                    try {
+                        this.updateUI();
+                        console.log('GameController: Initial UI update complete');
+                    } catch (uiError) {
+                        console.error('GameController: Error during updateUI:', uiError);
+                    }
+
+                    console.log('GameController: Initialization complete!');
+                } catch (error) {
+                    console.error('GameController: Fatal initialization error:', error);
+                    throw error;
+                }
+            }
+
+            setupEventListeners() {
+                console.log('setupEventListeners: Starting...');
+
+                // Canvas click
+                if (this.renderer && this.renderer.canvas) {
+                    this.renderer.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+                    console.log('setupEventListeners: Canvas click listener attached');
+                }
+
+                // Controls
+                const modeSelect = document.getElementById('modeSelect');
+                if (modeSelect) {
+                    modeSelect.addEventListener('change', (e) => {
+                        console.log('Mode changed to:', e.target.value);
+                        this.mode = e.target.value;
+                        this.updateUI();
+                    });
+                    console.log('setupEventListeners: modeSelect listener attached');
+                } else {
+                    console.error('setupEventListeners: modeSelect not found!');
+                }
+
+                const depthSlider = document.getElementById('depthSlider');
+                if (depthSlider) {
+                    depthSlider.addEventListener('input', (e) => {
+                        this.depth = parseInt(e.target.value);
+                        const depthValue = document.getElementById('depthValue');
+                        if (depthValue) {
+                            depthValue.textContent = `Depth: ${this.depth}`;
+                        }
+                    });
+                    console.log('setupEventListeners: depthSlider listener attached');
+                }
+
+                const speedSlider = document.getElementById('speedSlider');
+                if (speedSlider) {
+                    speedSlider.addEventListener('input', (e) => {
+                        this.animationSpeed = parseInt(e.target.value);
+                        const speedValue = document.getElementById('speedValue');
+                        if (speedValue) {
+                            speedValue.textContent = `${this.animationSpeed}ms`;
+                        }
+                    });
+                    console.log('setupEventListeners: speedSlider listener attached');
+                }
+
+                const newGameBtn = document.getElementById('newGameBtn');
+                if (newGameBtn) {
+                    newGameBtn.addEventListener('click', () => {
+                        console.log('New Game button clicked');
+                        this.newGame();
+                    });
+                    console.log('setupEventListeners: newGameBtn listener attached');
+                } else {
+                    console.error('setupEventListeners: newGameBtn not found!');
+                }
+
+                const hintBtn = document.getElementById('hintBtn');
+                if (hintBtn) {
+                    hintBtn.addEventListener('click', () => {
+                        console.log('Hint button clicked');
+                        this.showHint();
+                    });
+                    console.log('setupEventListeners: hintBtn listener attached');
+                } else {
+                    console.error('setupEventListeners: hintBtn not found!');
+                }
+
+                const undoBtn = document.getElementById('undoBtn');
+                if (undoBtn) {
+                    undoBtn.addEventListener('click', () => {
+                        console.log('Undo button clicked');
+                        this.undo();
+                    });
+                    console.log('setupEventListeners: undoBtn listener attached');
+                } else {
+                    console.error('setupEventListeners: undoBtn not found!');
+                }
+
+                const playPauseBtn = document.getElementById('playPauseBtn');
+                if (playPauseBtn) {
+                    playPauseBtn.addEventListener('click', () => {
+                        console.log('Play/Pause button clicked');
+                        this.togglePlayPause();
+                    });
+                    console.log('setupEventListeners: playPauseBtn listener attached');
+                } else {
+                    console.error('setupEventListeners: playPauseBtn not found!');
+                }
+
+                const stepBtn = document.getElementById('stepBtn');
+                if (stepBtn) {
+                    stepBtn.addEventListener('click', () => {
+                        console.log('Step button clicked');
+                        this.treeRenderer.step();
+                    });
+                    console.log('setupEventListeners: stepBtn listener attached');
+                }
+
+                const autoStepBtn = document.getElementById('autoStepBtn');
+                if (autoStepBtn) {
+                    autoStepBtn.addEventListener('click', () => {
+                        console.log('Auto Step button clicked');
+                        this.toggleAutoStep();
+                    });
+                    console.log('setupEventListeners: autoStepBtn listener attached');
+                }
+
+                console.log('setupEventListeners: Complete!');
+            }
+
+            handleCanvasClick(e) {
+                if (this.mode !== 'human-ai' || this.isPlaying || this.gameState.gameOver) return;
+                if (this.gameState.currentPlayer !== PLAYER.RED) return;
+
+                const rect = this.renderer.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const { row, col } = this.renderer.getBoardPosition(x, y);
+
+                // Check if clicking on a legal move
+                if (this.gameState.selectedPiece) {
+                    const move = this.gameState.legalMoves.find(m => m.toRow === row && m.toCol === col);
+                    if (move) {
+                        this.makeMove(move);
+                        this.gameState.selectedPiece = null;
+                        this.gameState.legalMoves = [];
+                        this.renderer.highlightedMoves = [];
+
+                        // AI's turn
+                        if (!this.gameState.gameOver && this.gameState.currentPlayer === PLAYER.BLACK) {
+                            setTimeout(() => this.makeAIMove(), 500);
+                        }
+                        return;
+                    }
+                }
+
+                // Select piece
+                const piece = this.gameState.getPiece(row, col);
+                if (piece && piece.player === this.gameState.currentPlayer) {
+                    this.gameState.selectedPiece = { row, col };
+                    this.gameState.legalMoves = this.gameState.getLegalMoves(row, col);
+                    this.renderer.highlightedMoves = this.gameState.legalMoves;
+                } else {
+                    this.gameState.selectedPiece = null;
+                    this.gameState.legalMoves = [];
+                    this.renderer.highlightedMoves = [];
+                }
+
+                this.render();
+            }
+
+            makeMove(move) {
+                this.renderer.lastMove = move;
+                this.renderer.hintMove = null;
+                this.gameState.makeMove(move);
+                this.render();
+                this.updateUI();
+            }
+
+            makeAIMove() {
+                if (this.gameState.gameOver) return;
+
+                const result = this.engine.findBestMove(this.gameState, this.depth);
+
+                if (result && result.move) {
+                    this.treeRenderer.setTree(this.engine.searchTree, true); // Show full tree immediately
+                    this.treeRenderer.draw();
+
+                    this.makeMove(result.move);
+
+                    document.getElementById('nodesSearched').textContent = this.engine.nodesSearched;
+                    document.getElementById('nodesPruned').textContent = this.engine.nodesPruned;
+                    document.getElementById('timeElapsed').textContent =
+                        (Date.now() - this.engine.startTime) + 'ms';
+                }
+            }
+
+            async playAIvsAI() {
+                if (this.gameState.gameOver) {
+                    this.isPlaying = false;
+                    this.updateUI();
+                    return;
+                }
+
+                const result = this.engine.findBestMove(this.gameState, this.depth);
+
+                if (result && result.move) {
+                    this.treeRenderer.setTree(this.engine.searchTree, true); // Show full tree immediately
+                    this.treeRenderer.draw();
+
+                    this.makeMove(result.move);
+
+                    document.getElementById('nodesSearched').textContent = this.engine.nodesSearched;
+                    document.getElementById('nodesPruned').textContent = this.engine.nodesPruned;
+                    document.getElementById('timeElapsed').textContent =
+                        (Date.now() - this.engine.startTime) + 'ms';
+
+                    if (this.isPlaying && !this.gameState.gameOver) {
+                        setTimeout(() => this.playAIvsAI(), this.animationSpeed);
+                    } else {
+                        this.isPlaying = false;
+                        this.updateUI();
+                    }
+                }
+            }
+
+            togglePlayPause() {
+                this.isPlaying = !this.isPlaying;
+
+                if (this.isPlaying) {
+                    // Both AI vs AI and Minimax Visualization modes auto-play
+                    // The tree visualization updates automatically in playAIvsAI()
+                    if (this.mode === 'ai-ai' || this.mode === 'minimax-viz') {
+                        console.log('Starting auto-play in mode:', this.mode);
+                        this.playAIvsAI();
+                    }
+                }
+
+                this.updateUI();
+            }
+
+            toggleAutoStep() {
+                if (this.autoStepInterval) {
+                    clearInterval(this.autoStepInterval);
+                    this.autoStepInterval = null;
+                } else {
+                    this.autoStepInterval = setInterval(() => {
+                        this.treeRenderer.step();
+                        if (this.treeRenderer.currentStep >= this.treeRenderer.maxSteps) {
+                            clearInterval(this.autoStepInterval);
+                            this.autoStepInterval = null;
+                        }
+                    }, this.animationSpeed / 10);
+                }
+            }
+
+            showHint() {
+                if (this.gameState.gameOver) return;
+
+                const result = this.engine.findBestMove(this.gameState, this.depth);
+
+                if (result && result.move) {
+                    this.renderer.hintMove = result.move;
+                    this.render();
+
+                    // Show the minimax tree for the hint
+                    this.treeRenderer.setTree(this.engine.searchTree, true);
+                    this.treeRenderer.draw();
+
+                    const evalElement = document.getElementById('evaluation');
+                    if (evalElement) {
+                        evalElement.textContent = result.evaluation.toFixed(0);
+                    }
+
+                    const nodesSearchedElement = document.getElementById('nodesSearched');
+                    if (nodesSearchedElement) {
+                        nodesSearchedElement.textContent = this.engine.nodesSearched;
+                    }
+
+                    const nodesPrunedElement = document.getElementById('nodesPruned');
+                    if (nodesPrunedElement) {
+                        nodesPrunedElement.textContent = this.engine.nodesPruned;
+                    }
+
+                    const timeElapsedElement = document.getElementById('timeElapsed');
+                    if (timeElapsedElement) {
+                        timeElapsedElement.textContent = (Date.now() - this.engine.startTime) + 'ms';
+                    }
+
+                    // Clear hint after 3 seconds
+                    setTimeout(() => {
+                        this.renderer.hintMove = null;
+                        this.render();
+                    }, 3000);
+                }
+            }
+
+            undo() {
+                const success = this.gameState.undo();
+                if (success) {
+                    this.renderer.lastMove = null;
+                    this.renderer.hintMove = null;
+                    this.render();
+                    this.updateUI();
+                    this.updateHistory();
+                }
+            }
+
+            newGame() {
+                this.gameState = new GameState();
+                this.renderer.lastMove = null;
+                this.renderer.hintMove = null;
+                this.renderer.highlightedMoves = [];
+                this.isPlaying = false;
+                this.treeRenderer.setTree(null);
+
+                if (this.autoStepInterval) {
+                    clearInterval(this.autoStepInterval);
+                    this.autoStepInterval = null;
+                }
+
+                this.render();
+                this.updateUI();
+            }
+
+            render() {
+                this.renderer.draw(this.gameState);
+            }
+
+            updateUI() {
+                // Current turn
+                const turnText = this.gameState.currentPlayer === PLAYER.RED ? 'Red' : 'Black';
+                const turnElement = document.getElementById('currentTurn');
+                if (turnElement) {
+                    turnElement.textContent = turnText;
+                    turnElement.className = this.gameState.currentPlayer === PLAYER.RED ?
+                        'info-value player-red' : 'info-value player-black';
+                }
+
+                // Game status
+                let status;
+                if (this.gameState.gameOver) {
+                    const winner = this.gameState.winner === PLAYER.RED ? 'Red' : 'Black';
+                    status = `Game Over - ${winner} wins!`;
+                } else {
+                    status = `${turnText}'s turn`;
+                }
+                const statusElement = document.getElementById('gameStatus');
+                if (statusElement) {
+                    statusElement.textContent = status;
+                }
+
+                // Evaluation
+                const evalElement = document.getElementById('evaluation');
+                if (evalElement) {
+                    const evalValue = this.engine.evaluate(this.gameState);
+                    evalElement.textContent = evalValue.toFixed(0);
+                }
+
+                // Play/Pause button
+                const playPauseBtn = document.getElementById('playPauseBtn');
+                if (playPauseBtn) {
+                    playPauseBtn.textContent = this.isPlaying ? 'Pause' : 'Play';
+                    playPauseBtn.disabled = this.gameState.gameOver &&
+                        (this.mode === 'ai-ai' || this.mode === 'minimax-viz');
+                }
+
+                // Hint and undo buttons
+                const hintBtn = document.getElementById('hintBtn');
+                if (hintBtn) {
+                    hintBtn.disabled = this.gameState.gameOver || this.isPlaying ||
+                        this.mode === 'ai-ai' || this.mode === 'minimax-viz';
+                }
+
+                const undoBtn = document.getElementById('undoBtn');
+                if (undoBtn) {
+                    undoBtn.disabled = this.gameState.stateHistory.length === 0 || this.isPlaying;
+                }
+
+                // Update history
+                this.updateHistory();
+            }
+
+            updateHistory() {
+                const historyList = document.getElementById('historyList');
+                if (!historyList) {
+                    console.warn('updateHistory: historyList element not found');
+                    return;
+                }
+
+                historyList.innerHTML = '';
+
+                for (let i = 0; i < this.gameState.moveHistory.length; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+
+                    const moveNum = Math.floor(i / 2) + 1;
+                    const player = i % 2 === 0 ? 'Red' : 'Black';
+
+                    div.innerHTML = `
+                        <span>${moveNum}. ${player}</span>
+                        <span>${this.gameState.moveHistory[i]}</span>
+                    `;
+
+                    historyList.appendChild(div);
+                }
+
+                historyList.scrollTop = historyList.scrollHeight;
+            }
+        }
+
+        // ==================== INITIALIZE ====================
+        let game;
+
+        window.addEventListener('load', () => {
+            console.log('=== Page loaded, initializing game ===');
+            try {
+                game = new GameController();
+                console.log('=== Game initialized successfully ===');
+                console.log('Game object:', game);
+            } catch (error) {
+                console.error('=== Failed to initialize game ===');
+                console.error('Error:', error);
+                console.error('Stack trace:', error.stack);
+            }
+        });
+    </script>
+</body>
+</html>
